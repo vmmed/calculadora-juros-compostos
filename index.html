@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calculadora de Juros Compostos | Tabela Mês a Mês</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c12;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card principal */
+        .calculator-card {
+            background-color: #0f1117;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #2a2f3a;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Título com marca-texto laranja (igual você pediu) */
+        .title-highlight {
+            display: inline-block;
+            background: linear-gradient(120deg, rgba(255, 140, 0, 0.25) 0%, rgba(255, 140, 0, 0.4) 100%);
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #ffcf9a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            color: #8d93b0;
+            border-left: 3px solid #ff8c00;
+            padding-left: 12px;
+            margin-bottom: 28px;
+            font-size: 0.85rem;
+        }
+
+        /* Grid de formulário */
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #b9c3e6;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: #1e212b;
+            border-radius: 16px;
+            border: 1px solid #3a4055;
+            padding: 2px 12px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #ff8c00;
+            box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+        }
+
+        .currency-sign, .percent-sign {
+            color: #8d93b0;
+            font-weight: 500;
+            margin-right: 6px;
+        }
+
+        .percent-sign {
+            margin-left: 6px;
+            margin-right: 0;
+        }
+
+        input, select {
+            background: transparent;
+            border: none;
+            padding: 12px 0;
+            font-size: 0.95rem;
+            width: 100%;
+            color: #ffefcf;
+            outline: none;
+        }
+
+        /* CORREÇÃO DO SELECT: fundo escuro e letra visível */
+        select {
+            background-color: #1e212b;
+            color: #ffefcf;
+            cursor: pointer;
+        }
+        select option {
+            background-color: #1e212b;
+            color: #ffefcf;
+        }
+
+        .double-select {
+            display: flex;
+            gap: 8px;
+        }
+        .double-select .input-wrapper {
+            flex: 1;
+        }
+
+        .calc-btn {
+            background: #ff8c00;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #0a0c12;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin: 10px 0 24px;
+            transition: all 0.2s;
+            width: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calc-btn:hover {
+            background: #ffaa44;
+            transform: scale(1.02);
+        }
+
+        /* Cards de resumo */
+        .resumo-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #1a1e2c;
+            border-radius: 20px;
+            padding: 16px 20px;
+            flex: 1;
+            border: 1px solid #2a2f3a;
+        }
+
+        .card-label {
+            font-size: 0.7rem;
+            color: #8d93b0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ffbc6e;
+            line-height: 1.2;
+        }
+
+        /* Tabela com cabeçalho fixo (sticky) */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            background: #0f1117;
+            border: 1px solid #2a2f3a;
+            max-height: 500px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background-color: #1e212b;
+            color: #ffcf9a;
+            font-weight: bold;
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 2px solid #ff8c00;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #242633;
+            color: #cfd6f0;
+        }
+
+        tr:hover td {
+            background-color: #1a1e2c;
+        }
+
+        .highlight {
+            color: #ffaa44;
+            font-weight: 500;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #6a7295;
+            margin-top: 20px;
+        }
+
+        .note {
+            font-size: 0.7rem;
+            color: #6a7295;
+            margin-top: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="calculator-card">
+        <!-- Título com marca-texto laranja -->
+        <div>
+            <span class="title-highlight">📈 Juros Compostos</span>
+        </div>
+        <div class="sub">💰 Simulação detalhada mês a mês — com aportes e tabela evoluída</div>
+
+        <div class="form-grid">
+            <div class="input-group">
+                <label>💵 Valor inicial</label>
+                <div class="input-wrapper">
+                    <span class="currency-sign">R$</span>
+                    <input type="number" id="valorInicial" value="1000" step="100">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>➕ Aporte mensal</label>
+                <div class="input-wrapper">
+                    <span class="currency-sign">R$</span>
+                    <input type="number" id="aporteMensal" value="150" step="50">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>📊 Taxa de juros</label>
+                <div class="double-select">
+                    <div class="input-wrapper">
+                        <input type="number" id="taxaJuros" value="1.2" step="0.1">
+                        <span class="percent-sign">%</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="periodicidadeTaxa">
+                            <option value="mensal">ao mês</option>
+                            <option value="anual">ao ano</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>⏱️ Período</label>
+                <div class="double-select">
+                    <div class="input-wrapper">
+                        <input type="number" id="periodoValor" value="12" step="1">
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="periodicidadePeriodo">
+                            <option value="meses">meses</option>
+                            <option value="anos">anos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-start;">
+            <button class="calc-btn" id="calcularBtn">🧮 Calcular e gerar tabela</button>
+        </div>
+
+        <!-- Cards resumo -->
+        <div class="resumo-cards">
+            <div class="card">
+                <div class="card-label">Montante final</div>
+                <div class="card-value" id="montanteFinal">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Total investido</div>
+                <div class="card-value" id="totalInvestido">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Juros totais</div>
+                <div class="card-value" id="jurosTotais">R$ 0,00</div>
+            </div>
+        </div>
+
+        <!-- Tabela com cabeçalho fixo -->
+        <div class="table-wrapper">
+            <table id="tabelaMensal">
+                <thead>
+                <tr>
+                    <th>Mês</th>
+                    <th>Saldo inicial (R$)</th>
+                    <th>Juros do mês (R$)</th>
+                    <th>Aporte (R$)</th>
+                    <th>Saldo final (R$)</th>
+                </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" style="text-align:center;">Preencha os valores e clique em Calcular</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <footer>Simulação mensal — taxas proporcionais convertidas automaticamente. Valores são estimativas.</footer>
+        <div class="note">📌 O cabeçalho da tabela acompanha a rolagem (fixo no topo)</div>
+    </div>
+</div>
+
+<script>
+    function converterTaxaParaMensal(taxa, periodicidade) {
+        if (periodicidade === 'mensal') return taxa / 100;
+        if (periodicidade === 'anual') {
+            // (1 + i_anual)^(1/12) - 1
+            return Math.pow(1 + (taxa / 100), 1/12) - 1;
+        }
+        return taxa / 100;
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calcularSimulacao() {
+        let principal = parseFloat(document.getElementById('valorInicial').value) || 0;
+        let aporte = parseFloat(document.getElementById('aporteMensal').value) || 0;
+        let taxaInput = parseFloat(document.getElementById('taxaJuros').value) || 0;
+        let periodicidadeTaxa = document.getElementById('periodicidadeTaxa').value;
+        let periodoValor = parseInt(document.getElementById('periodoValor').value) || 0;
+        let periodicidadePeriodo = document.getElementById('periodicidadePeriodo').value;
+
+        let meses = periodoValor;
+        if (periodicidadePeriodo === 'anos') meses = periodoValor * 12;
+
+        let taxaMensal = converterTaxaParaMensal(taxaInput, periodicidadeTaxa);
+        
+        let saldo = principal;
+        let totalInvestido = principal;
+        let linhasTabela = [];
+
+        for (let mes = 1; mes <= meses; mes++) {
+            let saldoInicial = saldo;
+            let jurosMes = saldo * taxaMensal;
+            saldo = saldo + jurosMes + aporte;
+            totalInvestido += aporte;
+            
+            linhasTabela.push({
+                mes: mes,
+                saldoInicial: saldoInicial,
+                jurosMes: jurosMes,
+                aporte: aporte,
+                saldoFinal: saldo
+            });
+        }
+
+        let montanteFinal = saldo;
+        let jurosTotais = montanteFinal - totalInvestido;
+
+        document.getElementById('montanteFinal').innerHTML = formatarMoeda(montanteFinal);
+        document.getElementById('totalInvestido').innerHTML = formatarMoeda(totalInvestido);
+        document.getElementById('jurosTotais').innerHTML = formatarMoeda(jurosTotais);
+
+        let tbody = document.querySelector('#tabelaMensal tbody');
+        tbody.innerHTML = '';
+
+        if (linhasTabela.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Nenhum período para exibir</td></tr>';
+            return;
+        }
+
+        for (let item of linhasTabela) {
+            let row = tbody.insertRow();
+            row.insertCell(0).innerText = item.mes;
+            row.insertCell(1).innerText = formatarMoeda(item.saldoInicial);
+            row.insertCell(2).innerHTML = `<span class="highlight">${formatarMoeda(item.jurosMes)}</span>`;
+            row.insertCell(3).innerText = formatarMoeda(item.aporte);
+            row.insertCell(4).innerText = formatarMoeda(item.saldoFinal);
+        }
+    }
+
+    document.getElementById('calcularBtn').addEventListener('click', calcularSimulacao);
+    window.addEventListener('DOMContentLoaded', calcularSimulacao);
+
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(el => {
+        el.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                calcularSimulacao();
+            }
+        });
+    });
+</script>
+</body>
+</html>
